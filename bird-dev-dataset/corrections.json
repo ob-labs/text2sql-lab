@@ -1,0 +1,46 @@
+{
+  "28": {
+    "question": "Consider the average difference between K-12 enrollment and ages 5-17 enrollment of schools that are locally funded. List the names and DOC type of schools whose difference is above this average.",
+    "evidence": "Difference between K-12 enrollment and ages 5-17 enrollment = `Enrollment (K-12)` - `Enrollment (Ages 5-17)`; locally funded means FundingType = 'Locally funded'."
+  },
+  "94": {
+    "evidence": "Female means gender = 'F'; oldest means the minimum birth_date; lowest average salary means the district with MIN(A11); gap = MAX(A11) - MIN(A11).",
+    "SQL": "SELECT T1.account_id, (SELECT MAX(A11) - MIN(A11) FROM district) AS salary_gap FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T1.account_id = T3.account_id INNER JOIN client AS T4 ON T3.client_id = T4.client_id WHERE T4.gender = 'F' AND T2.A11 = (SELECT MIN(A11) FROM district) ORDER BY T4.birth_date ASC LIMIT 1"
+  },
+  "197": {
+    "evidence": "Single-bonded molecules are molecules containing at least one bond where bond_type = '-'. Count each oxygen atom once, include zero-oxygen molecules, then average the per-molecule oxygen counts.",
+    "SQL": "SELECT AVG(oxygen_count) FROM (SELECT M.molecule_id, COUNT(DISTINCT CASE WHEN A.element = 'o' THEN A.atom_id END) AS oxygen_count FROM (SELECT DISTINCT molecule_id FROM bond WHERE bond_type = '-') AS M LEFT JOIN atom AS A ON M.molecule_id = A.molecule_id GROUP BY M.molecule_id) AS oxygen_counts"
+  },
+  "198": {
+    "question": "For carcinogenic molecules, what is the ratio of single bonds to atoms on average?",
+    "evidence": "Carcinogenic molecules means label = '+'; single-bonded means bond_type = '-'; ratio = total number of single bonds in carcinogenic molecules / total number of atoms in carcinogenic molecules.",
+    "SQL": "SELECT CAST((SELECT COUNT(*) FROM bond AS B INNER JOIN molecule AS M ON B.molecule_id = M.molecule_id WHERE B.bond_type = '-' AND M.label = '+') AS REAL) / (SELECT COUNT(*) FROM atom AS A INNER JOIN molecule AS M ON A.molecule_id = M.molecule_id WHERE M.label = '+')"
+  },
+  "371": {
+    "evidence": "Story Spotlight card means isStorySpotlight = 1; a card has French when a related foreign_data row has language = 'French'; percentage = distinct Story Spotlight cards with French / all Story Spotlight cards * 100.",
+    "SQL": "SELECT CAST(COUNT(DISTINCT CASE WHEN T2.language = 'French' THEN T1.id END) AS REAL) * 100 / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1) FROM cards AS T1 LEFT JOIN foreign_data AS T2 ON T1.uuid = T2.uuid WHERE T1.isStorySpotlight = 1"
+  },
+  "586": {
+    "SQL": "SELECT DISTINCT T3.DisplayName FROM posts AS T1 INNER JOIN votes AS T2 ON T1.Id = T2.PostId INNER JOIN users AS T3 ON T3.Id = T2.UserId WHERE T2.BountyAmount = 50 AND T1.Title LIKE '%variance%'"
+  },
+  "847": {
+    "evidence": "Race number refers to raceId; second qualifying period refers to q2; best valid lap time means MIN(q2), excluding NULL q2 values.",
+    "SQL": "SELECT T2.surname FROM qualifying AS T1 INNER JOIN drivers AS T2 ON T2.driverId = T1.driverId WHERE T1.raceId = 19 AND T1.q2 IS NOT NULL ORDER BY T1.q2 ASC LIMIT 1"
+  },
+  "880": {
+    "evidence": "Paul di Resta means drivers.forename = 'Paul' and drivers.surname = 'di Resta'; next race after raceId 853 is raceId 854; percent faster = (fastestLapSpeed at 853 - fastestLapSpeed at 854) / fastestLapSpeed at 854 * 100.",
+    "SQL": "SELECT (MAX(CASE WHEN T2.raceId = 853 THEN T2.fastestLapSpeed END) - MAX(CASE WHEN T2.raceId = 854 THEN T2.fastestLapSpeed END)) * 100.0 / MAX(CASE WHEN T2.raceId = 854 THEN T2.fastestLapSpeed END) FROM drivers AS T1 INNER JOIN results AS T2 ON T2.driverId = T1.driverId WHERE T1.forename = 'Paul' AND T1.surname = 'di Resta' AND T2.raceId IN (853, 854)"
+  },
+  "1023": {
+    "evidence": "Overall rating is at least 60 but below 65; attack-oriented instead of defending means defensive_work_rate = 'low'; count distinct players by player_api_id.",
+    "SQL": "SELECT COUNT(DISTINCT player_api_id) FROM Player_Attributes WHERE overall_rating >= 60 AND overall_rating < 65 AND defensive_work_rate = 'low'"
+  },
+  "1149": {
+    "evidence": "Male means SEX = 'M'; in-patient means Admission = '+'; outpatient means Admission = '-'; return the larger group and percentage deviation = absolute count difference / larger count * 100.",
+    "SQL": "WITH C AS (SELECT SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) AS inpatient, SUM(CASE WHEN Admission = '-' THEN 1 ELSE 0 END) AS outpatient FROM Patient WHERE SEX = 'M') SELECT CASE WHEN inpatient > outpatient THEN 'in-patient' ELSE 'outpatient' END AS larger_group, ABS(inpatient - outpatient) * 100.0 / MAX(inpatient, outpatient) AS percentage_deviation FROM C"
+  },
+  "1161": {
+    "evidence": "In-patient means Admission = '+'; age 50 and above means Birthday is on or before the date exactly 50 years before today; concentration means AVG(`aCL IgG`).",
+    "SQL": "SELECT AVG(T2.`aCL IgG`) FROM Patient AS T1 INNER JOIN Examination AS T2 ON T1.ID = T2.ID WHERE DATE(T1.Birthday) <= DATE('now', '-50 years') AND T1.Admission = '+'"
+  }
+}
